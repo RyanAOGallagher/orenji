@@ -6,7 +6,7 @@ html {
 }
 
 @theme {
-  /* System rounded fonts: no external font fetch inside Reddit's webview. */
+  /* System rounded fonts, so there's no font download. */
   --font-display:
     ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', system-ui, sans-serif;
   --color-ink: #1a1a1a;
@@ -36,7 +36,7 @@ html {
   }
 }
 
-/* Chunky press-down button from the original site. */
+/* Chunky press-down button. */
 .btn-press {
   border: 2px solid var(--color-ink);
   box-shadow: 4px 4px 0 var(--color-ink);

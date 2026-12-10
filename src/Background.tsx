@@ -1,4 +1,4 @@
-// The old site's bright orange background with drifting blobs. The parent needs `isolate`.
+// Bright orange background with drifting blobs. The parent needs `isolate`.
 export const Background = () => (
   <div
     className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-linear-to-br from-orange-400 via-orange-500 to-orange-600"

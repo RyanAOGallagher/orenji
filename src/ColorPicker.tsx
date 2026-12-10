@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type PointerEvent } from 'react';
 
-// Ported from the original Orenji slider: black, white, then the hue wheel; a teardrop preview pops up while dragging.
+// Black, white, then the hue wheel; a teardrop preview pops up while dragging.
 const colorAt = (p: number) =>
   p < 0.05
     ? '#000000'

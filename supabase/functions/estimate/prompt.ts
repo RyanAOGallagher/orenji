@@ -1,6 +1,6 @@
 import { EXPORT_SIZE, ORANGE_PX } from '../../../src/verdict.ts';
 
-// Ported from orenji-draft/web (passed 7/7 within 2x). The model measures; the code does the maths.
+// The model measures; the code does the maths.
 export const PROMPT = `You are guessing the size of an orange from a doodle. The image is ${EXPORT_SIZE}x${EXPORT_SIZE} px. The orange circle with a small green leaf is the reference orange (it can be anywhere in the image): exactly ${ORANGE_PX} px in diameter. The player did NOT draw it; everything else was drawn by the player.
 
 Decide what each thing the player drew most plausibly is, and list it. For each one give:
