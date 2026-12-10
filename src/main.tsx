@@ -393,6 +393,12 @@ const Result = ({
       >
         Draw again
       </button>
+      <a
+        href="#leaderboard"
+        className="mt-2 block text-sm font-bold text-stone-500 underline underline-offset-4 hover:text-ink"
+      >
+        See the leaderboard
+      </a>
     </section>
   );
 };
