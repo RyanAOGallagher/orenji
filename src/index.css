@@ -13,6 +13,8 @@ html {
   --color-zest: #f97316;
   --animate-pop: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
   --animate-wobble: wobble 0.9s ease-in-out infinite;
+  --animate-hop: hop 1.6s ease-in-out infinite;
+  --animate-rise: rise linear infinite;
 }
 
 @keyframes pop {
@@ -47,4 +49,25 @@ html {
 .btn-press:active:not(:disabled) {
   transform: translate(3px, 3px);
   box-shadow: 1px 1px 0 var(--color-ink);
+}
+
+/* Landing page: title letters hop in a wave; little oranges drift up the screen. */
+@keyframes hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(-18%) rotate(-4deg);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(110vh) rotate(0);
+  }
+  to {
+    transform: translateY(-20vh) rotate(360deg);
+  }
 }

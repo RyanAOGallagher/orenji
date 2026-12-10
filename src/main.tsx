@@ -23,6 +23,7 @@ import { Loading } from './Loading';
 import { Background } from './Background';
 import { Leaderboard } from './Leaderboard';
 import { ShareCard } from './ShareCard';
+import { Home } from './Home';
 import { accessToken, supabase } from './supabase';
 
 type Point = { x: number; y: number }; // canvas fractions, 0..1
@@ -231,10 +232,10 @@ export const App = () => {
       <div className="flex h-dvh flex-col items-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <header className="w-full max-w-lg">
         <div className="mb-2 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
+          <a href="#" className="flex items-center gap-1.5" aria-label="Orenji home">
             <Orange className="h-8 w-8" />
             <span className="font-display text-xl font-bold text-white">Orenji</span>
-          </div>
+          </a>
           <div className="flex items-center gap-2">
             <a
               href="#leaderboard"
@@ -491,7 +492,7 @@ const Result = ({
   );
 };
 
-// Two screens, so the hash is the router.
+// Three screens, so the hash is the router.
 const Root = () => {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -499,7 +500,7 @@ const Root = () => {
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);
-  return hash === '#leaderboard' ? <Leaderboard /> : <App />;
+  return hash === '#leaderboard' ? <Leaderboard /> : hash === '#draw' ? <App /> : <Home />;
 };
 
 createRoot(document.getElementById('root')!).render(
