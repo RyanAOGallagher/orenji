@@ -29,7 +29,7 @@ export const Leaderboard = () => {
             <Orange className="h-8 w-8" />
             <span className="font-display text-xl font-bold text-white">Orenji</span>
           </a>
-          <a href="#" className="btn-press rounded-xl bg-yellow-300 px-4 py-2 font-display font-extrabold text-ink">
+          <a href="#" className="btn-press rounded-xl bg-ink px-4 py-2 font-display font-extrabold text-white">
             Draw again!
           </a>
         </header>
