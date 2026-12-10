@@ -224,7 +224,13 @@ export const App = () => {
     'grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink/15 bg-orange-400 text-white transition hover:bg-orange-500 disabled:opacity-40';
 
   return (
-    <div className="flex h-full flex-col items-center bg-linear-to-b from-orange-50 via-rose-50 to-amber-50 px-4 py-3 text-ink">
+    <div className="relative isolate flex h-full flex-col items-center overflow-hidden bg-linear-to-b from-orange-100 via-rose-50 to-amber-100 px-4 py-3 text-ink">
+      {/* Drifting blobs, after the old site's background. */}
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div className="absolute -left-16 top-10 h-64 w-64 animate-pulse rounded-full bg-orange-300 opacity-60 mix-blend-multiply blur-3xl" />
+        <div className="absolute -right-20 top-1/3 h-72 w-72 animate-pulse rounded-full bg-yellow-300 opacity-60 mix-blend-multiply blur-3xl [animation-delay:2s]" />
+        <div className="absolute -bottom-16 left-1/4 h-80 w-80 animate-pulse rounded-full bg-rose-300 opacity-50 mix-blend-multiply blur-3xl [animation-delay:4s]" />
+      </div>
       <header className="w-full max-w-md">
         <div className="mb-2 flex items-center justify-between">
           <div className="flex items-center gap-1.5">
