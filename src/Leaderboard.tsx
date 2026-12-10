@@ -27,13 +27,13 @@ export const Leaderboard = () => {
         <header className="mb-4 flex items-center justify-between">
           <a href="#" className="flex items-center gap-1.5">
             <Orange className="h-8 w-8" />
-            <span className="font-display text-xl font-bold text-white">Orenji</span>
+            <span className="font-display text-xl font-bold">Orenji</span>
           </a>
-          <a href="#" className="btn-press rounded-xl bg-yellow-300 px-4 py-2 font-display font-extrabold text-ink">
+          <a href="#" className="btn-press rounded-xl bg-zest px-4 py-2 font-display font-extrabold text-white">
             Draw again!
           </a>
         </header>
-        <h1 className="font-display text-[28px] font-bold leading-tight text-white drop-shadow-[2px_2px_0_#1a1a1a]">Biggest oranges</h1>
+        <h1 className="font-display text-[28px] font-bold leading-tight">Biggest oranges</h1>
 
         {failed ? (
           <p className="mt-6 rounded-xl bg-white px-3 py-2 text-center text-sm font-semibold text-red-700" role="alert">
@@ -42,7 +42,7 @@ export const Leaderboard = () => {
         ) : !rows ? (
           <Orange className="mx-auto mt-12 h-16 w-16 animate-wobble" />
         ) : !rows.length ? (
-          <p className="mt-6 text-center text-sm font-bold text-white">No oranges yet. Be the first.</p>
+          <p className="mt-6 text-center text-sm font-semibold text-stone-500">No oranges yet. Be the first.</p>
         ) : (
           <ol className="mt-4 space-y-2">
             {rows.map((r, i) => (
