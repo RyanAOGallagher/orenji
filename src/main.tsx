@@ -371,7 +371,7 @@ export const App = () => {
         <div>
           <p className="font-display text-lg font-bold">Play on your phone</p>
           <p className="text-sm font-semibold text-stone-500">Scan to draw your own orange</p>
-          <p className="mt-1 text-xs font-bold text-zest">orenji.link (coming soon)</p>
+          <p className="mt-1 text-xs font-bold text-zest">Link goes here after deploy</p>
         </div>
       </div>
     </div>
