@@ -267,7 +267,7 @@ export const App = () => {
 
       <div
         ref={wrapRef}
-        className="mt-auto mb-3 flex max-h-[min(28rem,calc(100vw-2rem))] min-h-0 w-full max-w-md flex-1 items-center justify-center"
+        className="my-3 flex max-h-[min(28rem,calc(100vw-2rem))] min-h-0 w-full max-w-md flex-1 items-center justify-center"
       >
         <div className="relative">
           <canvas
@@ -286,7 +286,7 @@ export const App = () => {
         </div>
       </div>
 
-      <div className="mb-auto w-full max-w-md">
+      <div className="w-full max-w-md">
         {phase.kind === 'done' ? (
           <Result verdict={phase.verdict} id={phase.id} nick={phase.nick} onAgain={clear} />
         ) : (
