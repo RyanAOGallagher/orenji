@@ -461,9 +461,6 @@ const Result = ({
           {saving ? 'Saving…' : 'Save name'}
         </button>
       </form>
-      <p className="mt-1 text-xs font-semibold text-stone-500">
-        On the leaderboard as <span className="text-ink">{saved}</span>
-      </p>
       <button
         className="btn-press mt-3 w-full rounded-xl bg-green-400 py-2.5 font-display font-extrabold text-ink"
         onClick={onAgain}
