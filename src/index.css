@@ -71,3 +71,8 @@ html {
     transform: translateY(-20vh) rotate(360deg);
   }
 }
+
+/* Korean wraps between words, not mid-word. */
+:lang(ko) {
+  word-break: keep-all;
+}

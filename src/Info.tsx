@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { t } from './i18n';
 import { Orange } from './Orange';
 
 // Native <dialog>: focus trap, Esc to close and the backdrop come free.
@@ -9,8 +10,8 @@ export const InfoButton = () => {
       <button
         className="grid h-10 w-10 place-items-center rounded-full border-2 border-ink/15 bg-white text-stone-600 transition hover:bg-stone-50"
         onClick={() => dialog.current?.showModal()}
-        aria-label="How to play and about"
-        title="How to play"
+        aria-label={t.infoLabel}
+        title={t.howToPlay}
       >
         <svg
           viewBox="0 0 24 24"
@@ -37,31 +38,26 @@ export const InfoButton = () => {
         </div>
 
         <h3 className="mt-4 text-[11px] font-extrabold uppercase tracking-wider text-stone-500">
-          How to play
+          {t.howToPlay}
         </h3>
         <ol className="mt-1 list-decimal space-y-1 pl-5 text-sm">
-          <li>Drag the orange anywhere, then draw things around it.</li>
-          <li>
-            The AI works out how big your orange really is from what you drew.
-          </li>
-          <li>Make it as big (or tiny) as you can and top the leaderboard.</li>
+          {t.steps.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
         </ol>
 
         <h3 className="mt-4 text-[11px] font-extrabold uppercase tracking-wider text-stone-500">
-          About
+          {t.about}
         </h3>
         <p className="mt-1 text-sm leading-relaxed text-stone-600">
-          Inspired by the Korean drinking game 오렌지 게임 (the orange game).
-          Everyone sings &ldquo;o-ren-ji&rdquo; and mimes an orange, then passes
-          it on, and each person has to make it bigger. Whoever can&apos;t,
-          drinks. Here an AI judges how big your orange really is.
+          {t.aboutText}
         </p>
 
         <button
           className="btn-press mt-5 w-full rounded-xl bg-white py-2.5 font-display font-extrabold text-ink"
           onClick={() => dialog.current?.close()}
         >
-          Let's draw
+          {t.letsDraw}
         </button>
       </dialog>
     </>

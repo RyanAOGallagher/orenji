@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from './i18n';
+import { LangButton } from './LangButton';
 import { Orange } from './Orange';
 import { Background } from './Background';
 import { formatSize } from './verdict';
@@ -36,20 +38,23 @@ export const Leaderboard = () => {
             <Orange className="h-8 w-8" />
             <span className="font-display text-xl font-bold text-white">Orenji</span>
           </a>
+          <div className="flex items-center gap-2">
+          <LangButton />
           <a href="#draw" className="btn-press rounded-xl bg-green-400 px-4 py-2 font-display font-extrabold text-ink">
-            Draw again!
+            {t.drawAgain}
           </a>
+          </div>
         </header>
-        <h1 className="font-display text-[28px] font-bold leading-tight text-white drop-shadow-[2px_2px_0_#1a1a1a]">Biggest oranges</h1>
+        <h1 className="font-display text-[28px] font-bold leading-tight text-white drop-shadow-[2px_2px_0_#1a1a1a]">{t.biggest}</h1>
 
         {failed ? (
           <p className="mt-6 rounded-xl bg-white px-3 py-2 text-center text-sm font-semibold text-red-700" role="alert">
-            Couldn't load the leaderboard. Try again in a moment.
+            {t.loadFailed}
           </p>
         ) : !rows ? (
           <Orange className="mx-auto mt-12 h-16 w-16 animate-wobble" />
         ) : !rows.length ? (
-          <p className="mt-6 text-center text-sm font-bold text-white">No oranges yet. Be the first.</p>
+          <p className="mt-6 text-center text-sm font-bold text-white">{t.empty}</p>
         ) : (
           <ol className="mt-4 space-y-2">
             {rows.map((r, i) => (
@@ -59,10 +64,10 @@ export const Leaderboard = () => {
                 style={{ boxShadow: '4px 4px 0 #1a1a1a' }}
               >
                 <span className="w-7 text-center font-display text-lg font-bold text-stone-400">{i + 1}</span>
-                <button onClick={() => show(r)} aria-label={`View ${r.nick}'s drawing`} className="shrink-0">
+                <button onClick={() => show(r)} aria-label={t.viewDrawing(r.nick)} className="shrink-0">
                   <img
                     src={img(r)}
-                    alt={`${r.nick}'s drawing`}
+                    alt={t.drawingOf(r.nick)}
                     className="h-14 w-14 rounded-xl border border-ink/10 transition hover:scale-105"
                     loading="lazy"
                   />
@@ -83,7 +88,7 @@ export const Leaderboard = () => {
       >
         {open && (
           <>
-            <img src={img(open)} alt={`${open.nick}'s drawing`} className="w-full rounded-2xl border-2 border-ink/10" />
+            <img src={img(open)} alt={t.drawingOf(open.nick)} className="w-full rounded-2xl border-2 border-ink/10" />
             <div className="mt-3 flex items-baseline justify-between gap-3">
               <span className="truncate font-bold">{open.nick}</span>
               <span className="font-display text-2xl font-bold text-zest">{formatSize(open.diameter_m)}</span>
@@ -93,7 +98,7 @@ export const Leaderboard = () => {
               className="btn-press mt-3 w-full rounded-xl bg-white py-2.5 font-display font-extrabold"
               onClick={() => dialog.current?.close()}
             >
-              Close
+              {t.close}
             </button>
           </>
         )}

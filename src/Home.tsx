@@ -1,4 +1,6 @@
 import { Background } from './Background';
+import { t } from './i18n';
+import { LangButton } from './LangButton';
 import { InfoButton } from './Info';
 import { Orange } from './Orange';
 import { ShareCard } from './ShareCard';
@@ -30,7 +32,8 @@ export const Home = () => (
       ))}
     </div>
 
-    <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3">
+    <div className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3 flex gap-2">
+      <LangButton />
       <InfoButton />
     </div>
 
@@ -45,15 +48,15 @@ export const Home = () => (
     </h1>
 
     <p className="mt-5 max-w-md font-display text-xl font-bold text-white drop-shadow-[2px_2px_0_#1a1a1a] sm:text-2xl">
-      Draw anything around the orange. The AI tells you how big it really is.
+      {t.tagline}
     </p>
 
     <div className="mt-8 flex w-full max-w-xs flex-col gap-3">
       <a href="#draw" className="btn-press rounded-2xl bg-green-400 py-4 font-display text-2xl font-extrabold">
-        Play!
+        {t.play}
       </a>
       <a href="#leaderboard" className="btn-press rounded-2xl bg-white py-3 font-display text-lg font-extrabold">
-        Biggest oranges
+        {t.biggest}
       </a>
     </div>
 

@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type PointerEvent } from 'react';
+import { t } from './i18n';
 
 // Black, white, then the hue wheel; a teardrop preview pops up while dragging.
 const colorAt = (p: number) =>
@@ -36,7 +37,7 @@ export const ColorPicker = ({
 
   return (
     <div
-      aria-label="Pen colour"
+      aria-label={t.pen}
       className="relative h-7 w-full max-w-xs cursor-pointer touch-none select-none rounded-full border-[3px] border-white shadow-md"
       style={{ background: TRACK }}
       onPointerDown={(e) => {

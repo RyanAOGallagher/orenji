@@ -1,4 +1,6 @@
 import './index.css';
+import { lang, t } from './i18n';
+import { LangButton } from './LangButton';
 
 import {
   StrictMode,
@@ -204,19 +206,19 @@ export const App = () => {
         },
         body: JSON.stringify({
           image: exportPng(strokes.current, orange.current),
+          lang,
         }),
       });
       const data: JudgeResponse = await res.json();
       setPhase(
         data.status === 'ok'
           ? { kind: 'done', verdict: data.verdict, id: data.id, nick: data.nick }
-          : { kind: 'error', message: data.message }
+          : { kind: 'error', message: res.status === 401 ? t.signInFailed : t.stumped }
       );
     } catch {
       setPhase({
         kind: 'error',
-        message:
-          'Could not reach the judge. Check your connection and try again.',
+        message: t.noConnection,
       });
     }
   };
@@ -232,7 +234,7 @@ export const App = () => {
       <div className="flex h-dvh flex-col items-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <header className="w-full max-w-lg">
         <div className="mb-2 flex items-center justify-between">
-          <a href="#" className="flex items-center gap-1.5" aria-label="Orenji home">
+          <a href="#" className="flex items-center gap-1.5" aria-label={t.home}>
             <Orange className="h-8 w-8" />
             <span className="font-display text-xl font-bold text-white">Orenji</span>
           </a>
@@ -240,8 +242,8 @@ export const App = () => {
             <a
               href="#leaderboard"
               className="grid h-10 w-10 place-items-center rounded-full border-2 border-ink/15 bg-white text-stone-600 transition hover:bg-stone-50"
-              aria-label="Leaderboard"
-              title="Leaderboard"
+              aria-label={t.leaderboard}
+              title={t.leaderboard}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -258,11 +260,12 @@ export const App = () => {
                 <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
               </svg>
             </a>
+            <LangButton />
             <InfoButton />
           </div>
         </div>
         <h1 className="mt-1 font-display text-[28px] font-bold leading-tight text-white drop-shadow-[2px_2px_0_#1a1a1a]">
-          How big is <span className="text-yellow-200">your</span> orange?
+          {t.titleA}<span className="text-yellow-200">{t.titleYour}</span>{t.titleB}
         </h1>
       </header>
 
@@ -281,7 +284,7 @@ export const App = () => {
             className="block touch-none rounded-3xl border-[3px] border-ink bg-white"
             onPointerDown={onDown}
             onPointerMove={onMove}
-            aria-label="Drawing canvas with a movable orange"
+            aria-label={t.canvas}
           />
           {busy && <Loading />}
         </div>
@@ -308,8 +311,8 @@ export const App = () => {
                 className={iconBtn}
                 onClick={undo}
                 disabled={busy}
-                aria-label="Undo"
-                title="Undo"
+                aria-label={t.undo}
+                title={t.undo}
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -330,8 +333,8 @@ export const App = () => {
                 className={iconBtn}
                 onClick={() => strokes.current.length && confirmClear.current?.showModal()}
                 disabled={busy}
-                aria-label="Clear"
-                title="Clear"
+                aria-label={t.clear}
+                title={t.clear}
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -355,7 +358,7 @@ export const App = () => {
               onClick={() => void judge()}
               disabled={busy}
             >
-              {busy ? 'Measuring…' : 'Measure!'}
+              {busy ? t.measuring : t.measure}
             </button>
           </>
         )}
@@ -367,14 +370,14 @@ export const App = () => {
         className="m-auto w-[min(88vw,22rem)] rounded-3xl border-[3px] border-ink bg-white p-5 text-center text-ink backdrop:bg-ink/40"
         onClick={(e) => e.target === e.currentTarget && confirmClear.current?.close()}
       >
-        <p className="font-display text-2xl font-bold">Clear your drawing?</p>
-        <p className="mt-1 text-sm font-semibold text-stone-500">This can't be undone.</p>
+        <p className="font-display text-2xl font-bold">{t.clearQ}</p>
+        <p className="mt-1 text-sm font-semibold text-stone-500">{t.clearWarn}</p>
         <div className="mt-4 flex gap-2">
           <button
             className="btn-press flex-1 rounded-xl bg-white py-2.5 font-display font-extrabold"
             onClick={() => confirmClear.current?.close()}
           >
-            Keep it
+            {t.keepIt}
           </button>
           <button
             className="btn-press flex-1 rounded-xl bg-red-500 py-2.5 font-display font-extrabold text-white"
@@ -383,7 +386,7 @@ export const App = () => {
               confirmClear.current?.close();
             }}
           >
-            Clear
+            {t.clear}
           </button>
         </div>
       </dialog>
@@ -449,7 +452,7 @@ const Result = ({
       style={{ boxShadow: '4px 4px 0 rgba(26,26,26,0.10)' }}
       aria-live="polite"
     >
-      <p className="text-sm font-extrabold text-stone-500">Your orange is</p>
+      <p className="text-sm font-extrabold text-stone-500">{t.yourOrangeIs}</p>
       <p className="font-display leading-none" aria-label={final}>
         <span className="text-6xl font-bold">{number}</span>{' '}
         <span className="text-3xl font-bold text-zest">{unit}</span>
@@ -467,26 +470,26 @@ const Result = ({
           onChange={(e) => setName(e.target.value)}
           maxLength={20}
           placeholder={saved}
-          aria-label="Your name on the leaderboard"
+          aria-label={t.nameLabel}
         />
         <button
           className="rounded-xl border-2 border-ink bg-white px-3 text-sm font-extrabold disabled:opacity-50"
           disabled={saving || !name.trim() || name.trim() === saved}
         >
-          {saving ? 'Saving…' : 'Save name'}
+          {saving ? t.saving : t.saveName}
         </button>
       </form>
       <button
         className="btn-press mt-3 w-full rounded-xl bg-green-400 py-2.5 font-display font-extrabold text-ink"
         onClick={onAgain}
       >
-        Draw again!
+        {t.drawAgain}
       </button>
       <a
         href="#leaderboard"
         className="mt-2 block text-sm font-bold text-stone-500 underline underline-offset-4 hover:text-ink"
       >
-        See the leaderboard
+        {t.seeLeaderboard}
       </a>
     </section>
   );
