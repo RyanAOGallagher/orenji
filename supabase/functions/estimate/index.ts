@@ -27,13 +27,16 @@ const any = (a: string[]) => a[Math.floor(Math.random() * a.length)];
 const json = (body: JudgeResponse, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'content-type': 'application/json' } });
 
-const callGemini = (image: string) =>
+const KOREAN =
+  '\n\nWrite orange_is and reasoning in natural, friendly Korean (해요체), keeping the same dry, deadpan tone. Object names can stay in English.';
+
+const callGemini = (image: string, prompt: string) =>
   fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent', {
     method: 'POST',
     headers: { 'x-goog-api-key': Deno.env.get('GEMINI_API_KEY')!, 'content-type': 'application/json' },
     signal: AbortSignal.timeout(20_000),
     body: JSON.stringify({
-      contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: 'image/png', data: image } }] }],
+      contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/png', data: image } }] }],
       generationConfig: {
         responseMimeType: 'application/json',
         responseSchema: SCHEMA,
@@ -51,12 +54,13 @@ Deno.serve(async (req) => {
 
   const body = await req.json().catch(() => null);
   const image = body?.image;
+  const prompt = body?.lang === 'ko' ? PROMPT + KOREAN : PROMPT;
   if (typeof image !== 'string' || image.length > MAX_IMAGE_CHARS || !BASE64.test(image))
     return json({ status: 'error', message: 'Invalid drawing' }, 400);
 
   try {
-    let res = await callGemini(image);
-    if (res.status === 429 || res.status >= 500) res = await callGemini(image); // one retry for Gemini's occasional 503
+    let res = await callGemini(image, prompt);
+    if (res.status === 429 || res.status >= 500) res = await callGemini(image, prompt); // one retry for Gemini's occasional 503
     if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
     const data = await res.json();
     const text = (data?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('');
