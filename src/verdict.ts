@@ -6,7 +6,7 @@ export type Verdict = {
 };
 
 export type JudgeResponse =
-  | { status: 'ok'; verdict: Verdict }
+  | { status: 'ok'; verdict: Verdict; id: string; nick: string }
   | { status: 'error'; message: string };
 
 // Canvas geometry, shared so the prompt and the size maths match what the client exports.

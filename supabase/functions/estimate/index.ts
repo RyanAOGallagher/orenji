@@ -1,3 +1,4 @@
+import { createClient } from 'npm:@supabase/supabase-js@2';
 import { parseVerdict, type JudgeResponse } from '../../../src/verdict.ts';
 import { PROMPT, SCHEMA } from './prompt.ts';
 
@@ -8,6 +9,12 @@ const CORS = {
 // A 512 px line drawing is ~10-100 KB of base64; anything far bigger is not from our canvas.
 const MAX_IMAGE_CHARS = 1_500_000;
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
+
+const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+
+const ADJ = ['Juicy', 'Sneaky', 'Zesty', 'Tiny', 'Mighty', 'Sleepy', 'Fancy', 'Bouncy', 'Sour', 'Sunny'];
+const FRUIT = ['Orange', 'Tangerine', 'Mandarin', 'Satsuma', 'Pomelo', 'Kumquat', 'Yuzu', 'Clementine'];
+const any = (a: string[]) => a[Math.floor(Math.random() * a.length)];
 
 const json = (body: JudgeResponse, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'content-type': 'application/json' } });
@@ -25,6 +32,10 @@ const callGemini = (image: string) =>
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+  const token = req.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
+  const { data: auth } = await db.auth.getUser(token);
+  if (!auth.user) return json({ status: 'error', message: 'Sign-in failed. Reload and try again.' }, 401);
+
   const body = await req.json().catch(() => null);
   const image = body?.image;
   if (typeof image !== 'string' || image.length > MAX_IMAGE_CHARS || !BASE64.test(image))
@@ -38,7 +49,23 @@ Deno.serve(async (req) => {
     const text = (data?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('');
     const verdict = parseVerdict(text);
     if (!verdict) throw new Error(`Unparseable verdict: ${text.slice(0, 300)}`);
-    return json({ status: 'ok', verdict });
+
+    const id = crypto.randomUUID();
+    const imagePath = `${auth.user.id}/${id}.png`;
+    const png = Uint8Array.from(atob(image), (c) => c.charCodeAt(0));
+    const up = await db.storage.from('drawings').upload(imagePath, png, { contentType: 'image/png' });
+    if (up.error) throw up.error;
+    const nick = `${any(ADJ)} ${any(FRUIT)}`;
+    const ins = await db.from('drawings').insert({
+      id,
+      user_id: auth.user.id,
+      nick,
+      diameter_m: verdict.diameterMeters,
+      reasoning: verdict.reasoning,
+      image_path: imagePath,
+    });
+    if (ins.error) throw ins.error;
+    return json({ status: 'ok', verdict, id, nick });
   } catch (error) {
     console.error('Judge failed:', error);
     return json({ status: 'error', message: 'The judge is stumped right now. Try again in a moment.' }, 502);
