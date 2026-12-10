@@ -12,8 +12,16 @@ const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
-const ADJ = ['Juicy', 'Sneaky', 'Zesty', 'Tiny', 'Mighty', 'Sleepy', 'Fancy', 'Bouncy', 'Sour', 'Sunny'];
-const FRUIT = ['Orange', 'Tangerine', 'Mandarin', 'Satsuma', 'Pomelo', 'Kumquat', 'Yuzu', 'Clementine'];
+const ADJ = [
+  'Juicy', 'Sneaky', 'Zesty', 'Tiny', 'Mighty', 'Sleepy', 'Fancy', 'Bouncy', 'Sour', 'Sunny',
+  'Giant', 'Cheeky', 'Peeled', 'Wobbly', 'Shiny', 'Grumpy', 'Jolly', 'Spicy', 'Brave', 'Fuzzy',
+];
+// 20 x 25 = 500 names, all within the 20-character nick limit.
+const FRUIT = [
+  'Orange', 'Tangerine', 'Mandarin', 'Satsuma', 'Pomelo', 'Kumquat', 'Yuzu', 'Clementine', 'Lemon', 'Lime',
+  'Grapefruit', 'Citron', 'Navel', 'Hallabong', 'Bergamot', 'Blood Orange', 'Mango', 'Peach', 'Apricot', 'Papaya',
+  'Melon', 'Pumpkin', 'Persimmon', 'Carrot', 'Sudachi',
+];
 const any = (a: string[]) => a[Math.floor(Math.random() * a.length)];
 
 const json = (body: JudgeResponse, status = 200) =>
