@@ -28,13 +28,18 @@ const json = (body: JudgeResponse, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'content-type': 'application/json' } });
 
 const callGemini = (image: string) =>
-  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent', {
     method: 'POST',
     headers: { 'x-goog-api-key': Deno.env.get('GEMINI_API_KEY')!, 'content-type': 'application/json' },
     signal: AbortSignal.timeout(20_000),
     body: JSON.stringify({
       contents: [{ parts: [{ text: PROMPT }, { inline_data: { mime_type: 'image/png', data: image } }] }],
-      generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.4 },
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: SCHEMA,
+        temperature: 0.4,
+        thinkingConfig: { thinkingBudget: 0 }, // thinking off: ~3-4 s instead of ~5-7 s, same verdicts in testing
+      },
     }),
   });
 
