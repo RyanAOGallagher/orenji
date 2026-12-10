@@ -221,21 +221,21 @@ export const App = () => {
 
   const busy = phase.kind === 'judging';
   const iconBtn =
-    'grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink/15 bg-orange-400 text-white transition hover:bg-orange-500 disabled:opacity-40';
+    'grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink bg-white text-ink shadow-[3px_3px_0_#1a1a1a] transition hover:bg-stone-50 disabled:opacity-60';
 
   return (
-    <div className="relative isolate flex h-full flex-col items-center overflow-hidden bg-linear-to-b from-orange-100 via-rose-50 to-amber-100 px-4 py-3 text-ink">
+    <div className="relative isolate flex h-full flex-col items-center overflow-hidden bg-linear-to-br from-orange-400 via-orange-500 to-orange-600 px-4 py-3 text-ink">
       {/* Drifting blobs, after the old site's background. */}
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-        <div className="absolute -left-16 top-10 h-64 w-64 animate-pulse rounded-full bg-orange-300 opacity-60 mix-blend-multiply blur-3xl" />
-        <div className="absolute -right-20 top-1/3 h-72 w-72 animate-pulse rounded-full bg-yellow-300 opacity-60 mix-blend-multiply blur-3xl [animation-delay:2s]" />
-        <div className="absolute -bottom-16 left-1/4 h-80 w-80 animate-pulse rounded-full bg-rose-300 opacity-50 mix-blend-multiply blur-3xl [animation-delay:4s]" />
+        <div className="absolute -left-16 top-10 h-64 w-64 animate-pulse rounded-full bg-orange-400 opacity-70 mix-blend-multiply blur-2xl" />
+        <div className="absolute -right-20 top-1/3 h-72 w-72 animate-pulse rounded-full bg-yellow-400 opacity-70 mix-blend-multiply blur-2xl [animation-delay:2s]" />
+        <div className="absolute -bottom-16 left-1/4 h-80 w-80 animate-pulse rounded-full bg-orange-600 opacity-70 mix-blend-multiply blur-2xl [animation-delay:4s]" />
       </div>
       <header className="w-full max-w-md">
         <div className="mb-2 flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <Orange className="h-8 w-8" />
-            <span className="font-display text-xl font-bold">Orenji</span>
+            <span className="font-display text-xl font-bold text-white">Orenji</span>
           </div>
           <div className="flex items-center gap-2">
             <a
@@ -262,8 +262,8 @@ export const App = () => {
             <InfoButton />
           </div>
         </div>
-        <h1 className="mt-1 font-display text-[28px] font-bold leading-tight">
-          How big is <span className="text-zest">your</span> orange?
+        <h1 className="mt-1 font-display text-[28px] font-bold leading-tight text-white drop-shadow-[2px_2px_0_#1a1a1a]">
+          How big is <span className="text-yellow-200">your</span> orange?
         </h1>
       </header>
 
@@ -277,7 +277,7 @@ export const App = () => {
             style={{
               width: size,
               height: size,
-              boxShadow: '6px 6px 0 rgba(26,26,26,0.10)',
+              boxShadow: '6px 6px 0 #1a1a1a',
             }}
             className="block touch-none rounded-3xl border-[3px] border-ink bg-white"
             onPointerDown={onDown}
@@ -295,7 +295,7 @@ export const App = () => {
           <>
             {phase.kind === 'error' && (
               <p
-                className="mb-2 text-center text-sm font-semibold text-red-700"
+                className="mb-2 rounded-xl bg-white px-3 py-1 text-center text-sm font-semibold text-red-700"
                 role="alert"
               >
                 {phase.message}
@@ -352,7 +352,7 @@ export const App = () => {
               </button>
             </div>
             <button
-              className="btn-press mt-3 w-full rounded-2xl bg-zest py-3.5 font-display text-lg font-extrabold text-white disabled:opacity-60"
+              className="btn-press mt-3 w-full rounded-2xl bg-yellow-300 py-3.5 font-display text-lg font-extrabold text-ink disabled:opacity-60"
               onClick={() => void judge()}
               disabled={!strokeCount || busy}
             >
