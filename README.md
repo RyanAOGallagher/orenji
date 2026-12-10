@@ -1,5 +1,7 @@
 # 🍊 Orenji
 
+[한국어](README.ko.md)
+
 **Draw anything around the orange. The AI tells you how big it really is.**
 
 Play: https://orenji-game.vercel.app
