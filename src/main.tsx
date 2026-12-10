@@ -353,7 +353,7 @@ export const App = () => {
               onClick={() => void judge()}
               disabled={!strokeCount || busy}
             >
-              {busy ? 'Measuring…' : 'How big is it?'}
+              {busy ? 'Measuring…' : 'Measure!'}
             </button>
           </>
         )}
