@@ -21,6 +21,7 @@ import { InfoButton } from './Info';
 import { Loading } from './Loading';
 import { Background } from './Background';
 import { Leaderboard } from './Leaderboard';
+import { accessToken } from './supabase';
 
 type Point = { x: number; y: number }; // canvas fractions, 0..1
 type Stroke = { color: string; points: Point[] };
@@ -192,7 +193,6 @@ export const App = () => {
   const judge = async () => {
     setPhase({ kind: 'judging' });
     try {
-      // ponytail: plain fetch to the `estimate` Edge Function; add supabase-js when anon auth lands
       const res = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/estimate`,
         {
@@ -200,6 +200,7 @@ export const App = () => {
         headers: {
           'content-type': 'application/json',
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          authorization: `Bearer ${await accessToken()}`,
         },
         body: JSON.stringify({
           image: exportPng(strokes.current, orange.current),
