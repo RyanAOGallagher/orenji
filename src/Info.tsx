@@ -7,7 +7,7 @@ export const InfoButton = () => {
   return (
     <>
       <button
-        className="grid h-10 w-10 place-items-center rounded-full border-2 border-ink/15 bg-white text-stone-600 transition hover:bg-stone-50"
+        className="grid h-10 w-10 place-items-center rounded-full border-2 border-ink/15 bg-orange-400 text-white transition hover:bg-orange-500"
         onClick={() => dialog.current?.showModal()}
         aria-label="How to play and about"
         title="How to play"

@@ -221,7 +221,7 @@ export const App = () => {
 
   const busy = phase.kind === 'judging';
   const iconBtn =
-    'grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink/15 bg-white text-stone-600 transition hover:bg-stone-50 disabled:opacity-40';
+    'grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink/15 bg-orange-400 text-white transition hover:bg-orange-500 disabled:opacity-40';
 
   return (
     <div className="flex h-full flex-col items-center bg-linear-to-b from-orange-50 via-rose-50 to-amber-50 px-4 py-3 text-ink">
@@ -388,7 +388,7 @@ const Result = ({
         {verdict.reasoning}
       </p>
       <button
-        className="btn-press mt-3 w-full rounded-xl bg-white py-2.5 font-display font-extrabold"
+        className="btn-press mt-3 w-full rounded-xl bg-orange-400 py-2.5 text-white font-display font-extrabold"
         onClick={onAgain}
       >
         Draw again
