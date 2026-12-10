@@ -230,9 +230,9 @@ export const App = () => {
     'grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink bg-white text-ink shadow-[3px_3px_0_#1a1a1a] transition hover:bg-stone-50 disabled:opacity-60';
 
   return (
-    <div className="relative isolate flex h-full flex-col items-center overflow-hidden px-4 py-3 text-ink">
+    <div className="relative isolate flex h-full flex-col items-center overflow-hidden px-3 py-3 text-ink">
       <Background />
-      <header className="w-full max-w-md">
+      <header className="w-full max-w-lg">
         <div className="mb-2 flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <Orange className="h-8 w-8" />
@@ -270,7 +270,7 @@ export const App = () => {
 
       <div
         ref={wrapRef}
-        className="my-3 flex max-h-[min(28rem,calc(100vw-2rem))] min-h-0 w-full max-w-md flex-1 items-center justify-center"
+        className="my-3 flex max-h-[min(32rem,calc(100vw-1.5rem))] min-h-0 w-full max-w-lg flex-1 items-center justify-center"
       >
         <div className="relative">
           <canvas
@@ -289,7 +289,7 @@ export const App = () => {
         </div>
       </div>
 
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-lg">
         {phase.kind === 'done' ? (
           <Result verdict={phase.verdict} id={phase.id} nick={phase.nick} onAgain={clear} />
         ) : (
@@ -365,7 +365,7 @@ export const App = () => {
 
       {/* Share card: lets anyone pass the game on, phone or demo screen. */}
       <div
-        className="mt-4 flex w-full max-w-md items-center gap-4 rounded-2xl border-2 border-ink bg-white p-3"
+        className="mt-4 flex w-full max-w-lg items-center gap-4 rounded-2xl border-2 border-ink bg-white p-3 lg:fixed lg:right-6 lg:bottom-6 lg:mt-0 lg:w-80"
         style={{ boxShadow: '4px 4px 0 #1a1a1a' }}
       >
         {qr && <img src={qr} alt={`QR code for ${SITE}`} className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />}
