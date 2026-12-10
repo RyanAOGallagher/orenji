@@ -346,7 +346,7 @@ export const App = () => {
               </button>
             </div>
             <button
-              className="btn-press mt-3 w-full rounded-2xl bg-orange-300 py-3.5 font-display text-lg font-extrabold text-ink disabled:opacity-60"
+              className="btn-press mt-3 w-full rounded-2xl bg-green-600 py-3.5 font-display text-lg font-extrabold text-white disabled:opacity-60"
               onClick={() => void judge()}
               disabled={busy}
             >
