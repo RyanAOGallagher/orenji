@@ -9,7 +9,6 @@ import {
   type PointerEvent,
 } from 'react';
 import { createRoot } from 'react-dom/client';
-import QRCode from 'qrcode';
 import {
   EXPORT_SIZE,
   formatSize,
@@ -23,6 +22,7 @@ import { InfoButton } from './Info';
 import { Loading } from './Loading';
 import { Background } from './Background';
 import { Leaderboard } from './Leaderboard';
+import { ShareCard } from './ShareCard';
 import { accessToken, supabase } from './supabase';
 
 type Point = { x: number; y: number }; // canvas fractions, 0..1
@@ -34,7 +34,6 @@ type Phase =
   | { kind: 'error'; message: string };
 
 const PEN = 0.008;
-const SITE = 'https://orenji-game.vercel.app';
 
 const paint = (
   ctx: CanvasRenderingContext2D,
@@ -221,11 +220,6 @@ export const App = () => {
     }
   };
 
-  const [qr, setQr] = useState('');
-  useEffect(() => {
-    void QRCode.toDataURL(SITE, { margin: 0, width: 192 }).then(setQr);
-  }, []);
-
   const busy = phase.kind === 'judging';
   const iconBtn =
     'grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink bg-white text-ink shadow-[3px_3px_0_#1a1a1a] transition hover:bg-stone-50 disabled:opacity-60';
@@ -393,18 +387,7 @@ export const App = () => {
         </div>
       </dialog>
 
-      {/* Share card for the demo screen; desktop only. */}
-      <div
-        className="fixed right-6 bottom-6 hidden w-80 items-center gap-4 rounded-2xl border-2 border-ink bg-white p-3 lg:flex"
-        style={{ boxShadow: '4px 4px 0 #1a1a1a' }}
-      >
-        {qr && <img src={qr} alt={`QR code for ${SITE}`} className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />}
-        <div>
-          <p className="font-display text-lg font-bold">Play on your phone</p>
-          <p className="text-sm font-semibold text-stone-500">Scan to draw your own orange</p>
-          <p className="mt-1 text-xs font-bold text-zest">orenji-game.vercel.app</p>
-        </div>
-      </div>
+      <ShareCard />
     </div>
   );
 };
