@@ -346,7 +346,7 @@ export const App = () => {
               </button>
             </div>
             <button
-              className="btn-press mt-3 w-full rounded-2xl bg-ink py-3.5 font-display text-lg font-extrabold text-white disabled:opacity-60"
+              className="btn-press mt-3 w-full rounded-2xl bg-white py-3.5 font-display text-lg font-extrabold text-ink disabled:opacity-60"
               onClick={() => void judge()}
               disabled={busy}
             >
@@ -461,7 +461,7 @@ const Result = ({
         On the leaderboard as <span className="text-ink">{saved}</span>
       </p>
       <button
-        className="btn-press mt-3 w-full rounded-xl bg-ink py-2.5 font-display font-extrabold text-white"
+        className="btn-press mt-3 w-full rounded-xl bg-white py-2.5 font-display font-extrabold text-ink"
         onClick={onAgain}
       >
         Draw again
