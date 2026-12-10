@@ -18,6 +18,7 @@ import {
 import { ColorPicker } from './ColorPicker';
 import { Orange } from './Orange';
 import { InfoButton } from './Info';
+import { Loading } from './Loading';
 
 type Point = { x: number; y: number }; // canvas fractions, 0..1
 type Stroke = { color: string; points: Point[] };
@@ -253,11 +254,7 @@ export const App = () => {
             onPointerMove={onMove}
             aria-label="Drawing canvas with a movable orange"
           />
-          {busy && (
-            <div className="absolute inset-0 grid place-items-center rounded-3xl bg-white/60">
-              <Orange className="h-20 w-20 animate-wobble" />
-            </div>
-          )}
+          {busy && <Loading />}
         </div>
       </div>
 
