@@ -230,7 +230,7 @@ export const App = () => {
     'grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink bg-white text-ink shadow-[3px_3px_0_#1a1a1a] transition hover:bg-stone-50 disabled:opacity-60';
 
   return (
-    <div className="relative isolate flex h-full flex-col items-center overflow-hidden px-4 pt-4 pb-6 text-ink">
+    <div className="relative isolate flex h-full flex-col items-center overflow-hidden px-4 py-3 text-ink">
       <Background />
       <header className="w-full max-w-md">
         <div className="mb-2 flex items-center justify-between">
@@ -270,7 +270,7 @@ export const App = () => {
 
       <div
         ref={wrapRef}
-        className="mt-5 mb-5 flex max-h-[min(28rem,calc(100vw-2rem))] min-h-0 w-full max-w-md flex-1 items-center justify-center"
+        className="my-3 flex max-h-[min(28rem,calc(100vw-2rem))] min-h-0 w-full max-w-md flex-1 items-center justify-center"
       >
         <div className="relative">
           <canvas
@@ -303,7 +303,7 @@ export const App = () => {
               </p>
             )}
             <div className="flex items-center gap-2">
-              <div className="min-w-0 flex-1 px-5">
+              <div className="min-w-0 flex-1 px-2">
                 <ColorPicker onChange={setPen} />
               </div>
               <button
@@ -353,7 +353,7 @@ export const App = () => {
               </button>
             </div>
             <button
-              className="btn-press mt-4 w-full rounded-2xl bg-green-400 py-3.5 font-display text-lg font-extrabold text-ink disabled:opacity-60"
+              className="btn-press mt-3 w-full rounded-2xl bg-green-400 py-3.5 font-display text-lg font-extrabold text-ink disabled:opacity-60"
               onClick={() => void judge()}
               disabled={busy}
             >
@@ -365,7 +365,7 @@ export const App = () => {
 
       {/* Share card: lets anyone pass the game on, phone or demo screen. */}
       <div
-        className="mt-6 flex w-full max-w-md items-center gap-4 rounded-2xl border-2 border-ink bg-white p-3"
+        className="mt-4 flex w-full max-w-md items-center gap-4 rounded-2xl border-2 border-ink bg-white p-3"
         style={{ boxShadow: '4px 4px 0 #1a1a1a' }}
       >
         {qr && <img src={qr} alt={`QR code for ${SITE}`} className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />}
