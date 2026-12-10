@@ -363,12 +363,12 @@ export const App = () => {
         )}
       </div>
 
-      {/* For the demo screen; phones don't need it. */}
+      {/* Share card: lets anyone pass the game on, phone or demo screen. */}
       <div
-        className="mt-4 hidden w-full max-w-md items-center gap-4 rounded-2xl border-2 border-ink bg-white p-3 sm:flex"
+        className="mt-4 flex w-full max-w-md items-center gap-4 rounded-2xl border-2 border-ink bg-white p-3"
         style={{ boxShadow: '4px 4px 0 #1a1a1a' }}
       >
-        {qr && <img src={qr} alt={`QR code for ${SITE}`} className="h-24 w-24 shrink-0" />}
+        {qr && <img src={qr} alt={`QR code for ${SITE}`} className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />}
         <div>
           <p className="font-display text-lg font-bold">Play on your phone</p>
           <p className="text-sm font-semibold text-stone-500">Scan to draw your own orange</p>
