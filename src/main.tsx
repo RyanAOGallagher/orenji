@@ -359,6 +359,21 @@ export const App = () => {
           </>
         )}
       </div>
+
+      {/* For the demo screen; phones don't need it. ponytail: placeholder until deployed, then swap in the real QR. */}
+      <div
+        className="mt-4 hidden w-full max-w-md items-center gap-4 rounded-2xl border-2 border-ink bg-white p-3 sm:flex"
+        style={{ boxShadow: '4px 4px 0 #1a1a1a' }}
+      >
+        <div className="grid h-24 w-24 shrink-0 place-items-center rounded-xl border-2 border-dashed border-ink/30 text-xs font-bold text-stone-400">
+          QR
+        </div>
+        <div>
+          <p className="font-display text-lg font-bold">Play on your phone</p>
+          <p className="text-sm font-semibold text-stone-500">Scan to draw your own orange</p>
+          <p className="mt-1 text-xs font-bold text-zest">orenji.link (coming soon)</p>
+        </div>
+      </div>
     </div>
   );
 };
