@@ -1,19 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Orange } from './Orange';
 import { Background } from './Background';
 import { formatSize } from './verdict';
 
-type Row = { id: string; nick: string; diameter_m: number; image_path: string };
+type Row = { id: string; nick: string; diameter_m: number; image_path: string; reasoning: string };
 
 const URL = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const img = (r: Row) => `${URL}/storage/v1/object/public/drawings/${r.image_path}`;
 
 export const Leaderboard = () => {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [open, setOpen] = useState<Row | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const show = (r: Row) => {
+    setOpen(r);
+    dialog.current?.showModal();
+  };
 
   useEffect(() => {
-    fetch(`${URL}/rest/v1/drawings?select=id,nick,diameter_m,image_path&order=diameter_m.desc&limit=50`, {
+    fetch(`${URL}/rest/v1/drawings?select=id,nick,diameter_m,image_path,reasoning&order=diameter_m.desc&limit=50`, {
       headers: { apikey: KEY },
     })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
@@ -52,12 +59,14 @@ export const Leaderboard = () => {
                 style={{ boxShadow: '4px 4px 0 #1a1a1a' }}
               >
                 <span className="w-7 text-center font-display text-lg font-bold text-stone-400">{i + 1}</span>
-                <img
-                  src={`${URL}/storage/v1/object/public/drawings/${r.image_path}`}
-                  alt={`${r.nick}'s drawing`}
-                  className="h-14 w-14 rounded-xl border border-ink/10"
-                  loading="lazy"
-                />
+                <button onClick={() => show(r)} aria-label={`View ${r.nick}'s drawing`} className="shrink-0">
+                  <img
+                    src={img(r)}
+                    alt={`${r.nick}'s drawing`}
+                    className="h-14 w-14 rounded-xl border border-ink/10 transition hover:scale-105"
+                    loading="lazy"
+                  />
+                </button>
                 <span className="min-w-0 flex-1 truncate font-bold">{r.nick}</span>
                 <span className="font-display text-lg font-bold text-zest">{formatSize(r.diameter_m)}</span>
               </li>
@@ -65,6 +74,30 @@ export const Leaderboard = () => {
           </ol>
         )}
       </div>
+
+      {/* Native <dialog>: Esc, focus trap and backdrop for free. Tap outside to close. */}
+      <dialog
+        ref={dialog}
+        className="m-auto w-[min(94vw,32rem)] rounded-3xl border-[3px] border-ink bg-white p-4 text-ink backdrop:bg-ink/60"
+        onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
+      >
+        {open && (
+          <>
+            <img src={img(open)} alt={`${open.nick}'s drawing`} className="w-full rounded-2xl border-2 border-ink/10" />
+            <div className="mt-3 flex items-baseline justify-between gap-3">
+              <span className="truncate font-bold">{open.nick}</span>
+              <span className="font-display text-2xl font-bold text-zest">{formatSize(open.diameter_m)}</span>
+            </div>
+            <p className="mt-1 text-sm leading-relaxed text-stone-600">{open.reasoning}</p>
+            <button
+              className="btn-press mt-3 w-full rounded-xl bg-white py-2.5 font-display font-extrabold"
+              onClick={() => dialog.current?.close()}
+            >
+              Close
+            </button>
+          </>
+        )}
+      </dialog>
     </div>
   );
 };
