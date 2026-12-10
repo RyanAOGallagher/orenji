@@ -233,7 +233,7 @@ export const App = () => {
   return (
     <div className="relative isolate min-h-full text-ink">
       <Background />
-      {/* The game fills exactly one screen; the share card sits below it, one scroll away. */}
+      {/* The game fills exactly one screen. */}
       <div className="flex h-dvh flex-col items-center px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <header className="w-full max-w-lg">
         <div className="mb-2 flex items-center justify-between">
@@ -393,9 +393,9 @@ export const App = () => {
         </div>
       </dialog>
 
-      {/* Share card: lets anyone pass the game on, phone or demo screen. */}
+      {/* Share card for the demo screen; desktop only. */}
       <div
-        className="mx-3 mb-[max(1.5rem,env(safe-area-inset-bottom))] flex items-center gap-4 rounded-2xl border-2 border-ink bg-white p-3 sm:mx-auto sm:max-w-lg lg:fixed lg:right-6 lg:bottom-6 lg:mb-0 lg:w-80"
+        className="fixed right-6 bottom-6 hidden w-80 items-center gap-4 rounded-2xl border-2 border-ink bg-white p-3 lg:flex"
         style={{ boxShadow: '4px 4px 0 #1a1a1a' }}
       >
         {qr && <img src={qr} alt={`QR code for ${SITE}`} className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />}
