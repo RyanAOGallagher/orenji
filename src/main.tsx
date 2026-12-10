@@ -232,7 +232,7 @@ export const App = () => {
         <div className="mb-2 flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <Orange className="h-8 w-8" />
-            <span className="font-display text-xl font-bold">Orenji</span>
+            <span className="font-display text-xl font-bold text-white">Orenji</span>
           </div>
           <div className="flex items-center gap-2">
             <a
@@ -259,8 +259,8 @@ export const App = () => {
             <InfoButton />
           </div>
         </div>
-        <h1 className="mt-1 font-display text-[28px] font-bold leading-tight">
-          How big is <span className="text-zest">your</span> orange?
+        <h1 className="mt-1 font-display text-[28px] font-bold leading-tight text-white drop-shadow-[2px_2px_0_#1a1a1a]">
+          How big is <span className="text-yellow-200">your</span> orange?
         </h1>
       </header>
 
@@ -349,7 +349,7 @@ export const App = () => {
               </button>
             </div>
             <button
-              className="btn-press mt-3 w-full rounded-2xl bg-zest py-3.5 font-display text-lg font-extrabold text-white disabled:opacity-60"
+              className="btn-press mt-3 w-full rounded-2xl bg-yellow-300 py-3.5 font-display text-lg font-extrabold text-ink disabled:opacity-60"
               onClick={() => void judge()}
               disabled={!strokeCount || busy}
             >

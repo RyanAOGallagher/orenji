@@ -34,7 +34,7 @@ export const Loading = () => {
     <div className="fixed inset-0 z-40 isolate flex flex-col items-center justify-center px-8 text-center text-ink">
       <Background />
       <Orange className="h-28 w-28 animate-wobble" />
-      <p className="mt-8 font-display text-2xl font-bold">Measuring your orange…</p>
+      <p className="mt-8 font-display text-2xl font-bold text-white drop-shadow-[2px_2px_0_#1a1a1a]">Measuring your orange…</p>
       <div
         className="mt-6 max-w-xs rounded-2xl border-2 border-ink bg-white p-4"
         style={{ boxShadow: '4px 4px 0 #1a1a1a' }}
