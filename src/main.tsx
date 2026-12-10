@@ -19,6 +19,7 @@ import { ColorPicker } from './ColorPicker';
 import { Orange } from './Orange';
 import { InfoButton } from './Info';
 import { Loading } from './Loading';
+import { Leaderboard } from './Leaderboard';
 
 type Point = { x: number; y: number }; // canvas fractions, 0..1
 type Stroke = { color: string; points: Point[] };
@@ -396,8 +397,19 @@ const Result = ({
   );
 };
 
+// Two screens, so the hash is the router.
+const Root = () => {
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const on = () => setHash(location.hash);
+    addEventListener('hashchange', on);
+    return () => removeEventListener('hashchange', on);
+  }, []);
+  return hash === '#leaderboard' ? <Leaderboard /> : <App />;
+};
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>
 );
