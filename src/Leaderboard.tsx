@@ -28,7 +28,7 @@ export const Leaderboard = () => {
   }, []);
 
   return (
-    <div className="isolate min-h-full px-4 py-3 text-ink">
+    <div className="isolate min-h-full px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] text-ink">
       <Background />
       <div className="mx-auto max-w-md">
         <header className="mb-4 flex items-center justify-between">

@@ -230,7 +230,7 @@ export const App = () => {
     'grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink bg-white text-ink shadow-[3px_3px_0_#1a1a1a] transition hover:bg-stone-50 disabled:opacity-60';
 
   return (
-    <div className="relative isolate flex h-full flex-col items-center overflow-hidden px-3 py-3 text-ink">
+    <div className="relative isolate flex h-full flex-col items-center overflow-hidden px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] text-ink">
       <Background />
       <header className="w-full max-w-lg">
         <div className="mb-2 flex items-center justify-between">
