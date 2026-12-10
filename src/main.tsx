@@ -105,6 +105,7 @@ const exportPng = (strokes: Stroke[], orange: Point): string => {
 export const App = () => {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const confirmClear = useRef<HTMLDialogElement>(null);
   const strokes = useRef<Stroke[]>([]);
   const orange = useRef<Point>({ x: ORANGE.x, y: ORANGE.y });
   const draggingOrange = useRef(false);
@@ -330,7 +331,7 @@ export const App = () => {
               </button>
               <button
                 className={iconBtn}
-                onClick={clear}
+                onClick={() => strokes.current.length && confirmClear.current?.showModal()}
                 disabled={busy}
                 aria-label="Clear"
                 title="Clear"
@@ -362,6 +363,32 @@ export const App = () => {
           </>
         )}
       </div>
+
+      <dialog
+        ref={confirmClear}
+        className="m-auto w-[min(88vw,22rem)] rounded-3xl border-[3px] border-ink bg-white p-5 text-center text-ink backdrop:bg-ink/40"
+        onClick={(e) => e.target === e.currentTarget && confirmClear.current?.close()}
+      >
+        <p className="font-display text-2xl font-bold">Clear your drawing?</p>
+        <p className="mt-1 text-sm font-semibold text-stone-500">This can't be undone.</p>
+        <div className="mt-4 flex gap-2">
+          <button
+            className="btn-press flex-1 rounded-xl bg-white py-2.5 font-display font-extrabold"
+            onClick={() => confirmClear.current?.close()}
+          >
+            Keep it
+          </button>
+          <button
+            className="btn-press flex-1 rounded-xl bg-red-500 py-2.5 font-display font-extrabold text-white"
+            onClick={() => {
+              clear();
+              confirmClear.current?.close();
+            }}
+          >
+            Clear
+          </button>
+        </div>
+      </dialog>
 
       {/* Share card: lets anyone pass the game on, phone or demo screen. */}
       <div
