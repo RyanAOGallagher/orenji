@@ -106,7 +106,6 @@ export const App = () => {
   const strokes = useRef<Stroke[]>([]);
   const orange = useRef<Point>({ x: ORANGE.x, y: ORANGE.y });
   const draggingOrange = useRef(false);
-  const [strokeCount, setStrokeCount] = useState(0);
   const [size, setSize] = useState(0);
   const [pen, setPen] = useState('#000000');
   const [phase, setPhase] = useState<Phase>({ kind: 'drawing' });
@@ -161,7 +160,6 @@ export const App = () => {
       ORANGE.r * 1.3;
     if (draggingOrange.current) return;
     strokes.current.push({ color: pen, points: [p] });
-    setStrokeCount(strokes.current.length);
     redraw();
   };
 
@@ -180,13 +178,11 @@ export const App = () => {
 
   const undo = () => {
     strokes.current.pop();
-    setStrokeCount(strokes.current.length);
     redraw();
   };
 
   const clear = () => {
     strokes.current = [];
-    setStrokeCount(0);
     setPhase({ kind: 'drawing' });
     redraw();
   };
@@ -306,7 +302,7 @@ export const App = () => {
               <button
                 className={iconBtn}
                 onClick={undo}
-                disabled={!strokeCount || busy}
+                disabled={busy}
                 aria-label="Undo"
                 title="Undo"
               >
@@ -328,7 +324,7 @@ export const App = () => {
               <button
                 className={iconBtn}
                 onClick={clear}
-                disabled={!strokeCount || busy}
+                disabled={busy}
                 aria-label="Clear"
                 title="Clear"
               >
