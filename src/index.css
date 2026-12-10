@@ -1,5 +1,10 @@
 @import 'tailwindcss';
 
+/* Mobile browsers paint the safe areas (status bar, home bar) with the page colour. */
+html {
+  background: #f97316;
+}
+
 @theme {
   /* System rounded fonts: no external font fetch inside Reddit's webview. */
   --font-display:
