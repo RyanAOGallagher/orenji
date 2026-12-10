@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Orange } from './Orange';
+import { Background } from './Background';
 
 const FACTS = [
   'Oranges are technically berries, botanically speaking.',
@@ -30,12 +31,13 @@ export const Loading = () => {
   }, []);
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-linear-to-b from-orange-50 via-rose-50 to-amber-50 px-8 text-center text-ink">
+    <div className="fixed inset-0 z-40 isolate flex flex-col items-center justify-center px-8 text-center text-ink">
+      <Background />
       <Orange className="h-28 w-28 animate-wobble" />
-      <p className="mt-8 font-display text-2xl font-bold">Measuring your orange…</p>
+      <p className="mt-8 font-display text-2xl font-bold text-white drop-shadow-[2px_2px_0_#1a1a1a]">Measuring your orange…</p>
       <div
-        className="mt-6 max-w-xs rounded-2xl border-2 border-ink/10 bg-white/90 p-4"
-        style={{ boxShadow: '4px 4px 0 rgba(26,26,26,0.10)' }}
+        className="mt-6 max-w-xs rounded-2xl border-2 border-ink bg-white p-4"
+        style={{ boxShadow: '4px 4px 0 #1a1a1a' }}
         aria-live="polite"
       >
         <p className="text-[11px] font-extrabold uppercase tracking-wider text-zest">Orange fact</p>
