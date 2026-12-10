@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type FormEvent,
   type PointerEvent,
 } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -21,14 +22,14 @@ import { InfoButton } from './Info';
 import { Loading } from './Loading';
 import { Background } from './Background';
 import { Leaderboard } from './Leaderboard';
-import { accessToken } from './supabase';
+import { accessToken, supabase } from './supabase';
 
 type Point = { x: number; y: number }; // canvas fractions, 0..1
 type Stroke = { color: string; points: Point[] };
 type Phase =
   | { kind: 'drawing' }
   | { kind: 'judging' }
-  | { kind: 'done'; verdict: Verdict }
+  | { kind: 'done'; verdict: Verdict; id: string; nick: string }
   | { kind: 'error'; message: string };
 
 const PEN = 0.008;
@@ -209,7 +210,7 @@ export const App = () => {
       const data: JudgeResponse = await res.json();
       setPhase(
         data.status === 'ok'
-          ? { kind: 'done', verdict: data.verdict }
+          ? { kind: 'done', verdict: data.verdict, id: data.id, nick: data.nick }
           : { kind: 'error', message: data.message }
       );
     } catch {
@@ -287,7 +288,7 @@ export const App = () => {
 
       <div className="mb-auto w-full max-w-md">
         {phase.kind === 'done' ? (
-          <Result verdict={phase.verdict} onAgain={clear} />
+          <Result verdict={phase.verdict} id={phase.id} nick={phase.nick} onAgain={clear} />
         ) : (
           <>
             {phase.kind === 'error' && (
@@ -381,11 +382,27 @@ const useCountUp = (target: number, ms = 700) => {
 
 const Result = ({
   verdict,
+  id,
+  nick,
   onAgain,
 }: {
   verdict: Verdict;
+  id: string;
+  nick: string;
   onAgain: () => void;
 }) => {
+  const [name, setName] = useState('');
+  const [saved, setSaved] = useState(nick);
+  const [saving, setSaving] = useState(false);
+  const rename = async (e: FormEvent) => {
+    e.preventDefault();
+    const next = name.trim();
+    if (!next || next === saved) return;
+    setSaving(true);
+    const { error } = await supabase.from('drawings').update({ nick: next }).eq('id', id);
+    setSaving(false);
+    if (!error) setSaved(next);
+  };
   const final = formatSize(verdict.diameterMeters);
   const unit = final.split(' ')[1] ?? '';
   const perUnit =
@@ -412,6 +429,25 @@ const Result = ({
       </p>
       <p className="mt-2 text-sm leading-relaxed text-stone-600">
         {verdict.reasoning}
+      </p>
+      <form className="mt-3 flex gap-2" onSubmit={(e) => void rename(e)}>
+        <input
+          className="min-w-0 flex-1 rounded-xl border-2 border-ink/20 px-3 py-2 text-sm font-semibold focus:border-ink focus:outline-none"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={20}
+          placeholder={saved}
+          aria-label="Your name on the leaderboard"
+        />
+        <button
+          className="rounded-xl border-2 border-ink bg-white px-3 text-sm font-extrabold disabled:opacity-50"
+          disabled={saving || !name.trim() || name.trim() === saved}
+        >
+          {saving ? 'Saving…' : 'Save name'}
+        </button>
+      </form>
+      <p className="mt-1 text-xs font-semibold text-stone-500">
+        On the leaderboard as <span className="text-ink">{saved}</span>
       </p>
       <button
         className="btn-press mt-3 w-full rounded-xl bg-orange-400 py-2.5 text-white font-display font-extrabold"
