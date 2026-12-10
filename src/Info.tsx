@@ -58,7 +58,7 @@ export const InfoButton = () => {
         </p>
 
         <button
-          className="btn-press mt-5 w-full rounded-xl bg-zest py-2.5 font-display font-extrabold text-white"
+          className="btn-press mt-5 w-full rounded-xl bg-yellow-300 py-2.5 font-display font-extrabold text-ink"
           onClick={() => dialog.current?.close()}
         >
           Let's draw

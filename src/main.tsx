@@ -450,7 +450,7 @@ const Result = ({
         On the leaderboard as <span className="text-ink">{saved}</span>
       </p>
       <button
-        className="btn-press mt-3 w-full rounded-xl bg-orange-400 py-2.5 text-white font-display font-extrabold"
+        className="btn-press mt-3 w-full rounded-xl bg-yellow-300 py-2.5 font-display font-extrabold text-ink"
         onClick={onAgain}
       >
         Draw again
