@@ -1,0 +1,406 @@
+import './index.css';
+
+import {
+  StrictMode,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+} from 'react';
+import { createRoot } from 'react-dom/client';
+import {
+  EXPORT_SIZE,
+  formatSize,
+  ORANGE,
+  type JudgeResponse,
+  type Verdict,
+} from './verdict';
+import { ColorPicker } from './ColorPicker';
+import { Orange } from './Orange';
+import { InfoButton } from './Info';
+
+type Point = { x: number; y: number }; // canvas fractions, 0..1
+type Stroke = { color: string; points: Point[] };
+type Phase =
+  | { kind: 'drawing' }
+  | { kind: 'judging' }
+  | { kind: 'done'; verdict: Verdict }
+  | { kind: 'error'; message: string };
+
+const PEN = 0.008;
+
+const paint = (
+  ctx: CanvasRenderingContext2D,
+  size: number,
+  strokes: Stroke[],
+  orange: Point
+) => {
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = PEN * size;
+  for (const { color, points } of strokes) {
+    ctx.strokeStyle = color;
+    ctx.beginPath();
+    points.forEach((p, i) =>
+      i
+        ? ctx.lineTo(p.x * size, p.y * size)
+        : ctx.moveTo(p.x * size, p.y * size)
+    );
+    if (points.length === 1 && points[0])
+      ctx.lineTo(points[0].x * size, points[0].y * size); // a tap is a dot
+    ctx.stroke();
+  }
+
+  // The orange goes on top so it can never be scribbled out.
+  const cx = orange.x * size;
+  const cy = orange.y * size;
+  const r = ORANGE.r * size;
+  const fill = ctx.createRadialGradient(
+    cx - r * 0.35,
+    cy - r * 0.35,
+    r * 0.1,
+    cx,
+    cy,
+    r
+  );
+  fill.addColorStop(0, '#ffc266');
+  fill.addColorStop(0.6, '#f28c28');
+  fill.addColorStop(1, '#d9650b');
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#4d7c0f';
+  ctx.beginPath();
+  ctx.ellipse(
+    cx + r * 0.3,
+    cy - r * 1.02,
+    r * 0.32,
+    r * 0.14,
+    -0.5,
+    0,
+    Math.PI * 2
+  );
+  ctx.fill();
+};
+
+const exportPng = (strokes: Stroke[], orange: Point): string => {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = EXPORT_SIZE;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('No 2D canvas');
+  paint(ctx, EXPORT_SIZE, strokes, orange);
+  return canvas.toDataURL('image/png').split(',')[1] ?? '';
+};
+
+export const App = () => {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const strokes = useRef<Stroke[]>([]);
+  const orange = useRef<Point>({ x: ORANGE.x, y: ORANGE.y });
+  const draggingOrange = useRef(false);
+  const [strokeCount, setStrokeCount] = useState(0);
+  const [size, setSize] = useState(0);
+  const [pen, setPen] = useState('#000000');
+  const [phase, setPhase] = useState<Phase>({ kind: 'drawing' });
+
+  const redraw = () => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    paint(ctx, canvas.width, strokes.current, orange.current);
+  };
+
+  // Largest square that fits the space left after the header and toolbar.
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry)
+        setSize(
+          Math.floor(
+            Math.min(entry.contentRect.width, entry.contentRect.height)
+          )
+        );
+    });
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !size) return;
+    canvas.width = canvas.height = Math.round(size * window.devicePixelRatio);
+    redraw();
+  }, [size]);
+
+  const toPoint = (e: PointerEvent<HTMLCanvasElement>): Point => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) / rect.width,
+      y: (e.clientY - rect.top) / rect.height,
+    };
+  };
+
+  const canDraw = phase.kind === 'drawing' || phase.kind === 'error';
+
+  const onDown = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (!canDraw) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const p = toPoint(e);
+    // Grab the orange if the press lands on it (a little slack for fingers); otherwise draw.
+    draggingOrange.current =
+      Math.hypot(p.x - orange.current.x, p.y - orange.current.y) <
+      ORANGE.r * 1.3;
+    if (draggingOrange.current) return;
+    strokes.current.push({ color: pen, points: [p] });
+    setStrokeCount(strokes.current.length);
+    redraw();
+  };
+
+  const onMove = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (!canDraw || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const p = toPoint(e);
+    if (draggingOrange.current) {
+      const clamp = (v: number) =>
+        Math.max(ORANGE.r, Math.min(1 - ORANGE.r, v)); // keep it fully on the canvas
+      orange.current = { x: clamp(p.x), y: clamp(p.y) };
+    } else {
+      strokes.current.at(-1)?.points.push(p);
+    }
+    redraw();
+  };
+
+  const undo = () => {
+    strokes.current.pop();
+    setStrokeCount(strokes.current.length);
+    redraw();
+  };
+
+  const clear = () => {
+    strokes.current = [];
+    setStrokeCount(0);
+    setPhase({ kind: 'drawing' });
+    redraw();
+  };
+
+  const judge = async () => {
+    setPhase({ kind: 'judging' });
+    try {
+      // ponytail: plain fetch to the `estimate` Edge Function; add supabase-js when anon auth lands
+      const res = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/estimate`,
+        {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        },
+        body: JSON.stringify({
+          image: exportPng(strokes.current, orange.current),
+        }),
+      });
+      const data: JudgeResponse = await res.json();
+      setPhase(
+        data.status === 'ok'
+          ? { kind: 'done', verdict: data.verdict }
+          : { kind: 'error', message: data.message }
+      );
+    } catch {
+      setPhase({
+        kind: 'error',
+        message:
+          'Could not reach the judge. Check your connection and try again.',
+      });
+    }
+  };
+
+  const busy = phase.kind === 'judging';
+  const iconBtn =
+    'grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink/15 bg-white text-stone-600 transition hover:bg-stone-50 disabled:opacity-40';
+
+  return (
+    <div className="flex h-full flex-col items-center bg-linear-to-b from-orange-50 via-rose-50 to-amber-50 px-4 py-3 text-ink">
+      <header className="w-full max-w-md">
+        <div className="mb-2 flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <Orange className="h-8 w-8" />
+            <span className="font-display text-xl font-bold">Orenji</span>
+          </div>
+          <InfoButton />
+        </div>
+        <h1 className="mt-1 font-display text-[28px] font-bold leading-tight">
+          How big is <span className="text-zest">your</span> orange?
+        </h1>
+      </header>
+
+      <div
+        ref={wrapRef}
+        className="my-3 flex min-h-0 w-full max-w-md flex-1 items-center justify-center"
+      >
+        <div className="relative">
+          <canvas
+            ref={canvasRef}
+            style={{
+              width: size,
+              height: size,
+              boxShadow: '6px 6px 0 rgba(26,26,26,0.10)',
+            }}
+            className="block touch-none rounded-3xl border-[3px] border-ink bg-white"
+            onPointerDown={onDown}
+            onPointerMove={onMove}
+            aria-label="Drawing canvas with a movable orange"
+          />
+          {busy && (
+            <div className="absolute inset-0 grid place-items-center rounded-3xl bg-white/60">
+              <Orange className="h-20 w-20 animate-wobble" />
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="w-full max-w-md">
+        {phase.kind === 'done' ? (
+          <Result verdict={phase.verdict} onAgain={clear} />
+        ) : (
+          <>
+            {phase.kind === 'error' && (
+              <p
+                className="mb-2 text-center text-sm font-semibold text-red-700"
+                role="alert"
+              >
+                {phase.message}
+              </p>
+            )}
+            <div className="flex items-center gap-2">
+              <div className="min-w-0 flex-1 px-2">
+                <ColorPicker onChange={setPen} />
+              </div>
+              <button
+                className={iconBtn}
+                onClick={undo}
+                disabled={!strokeCount || busy}
+                aria-label="Undo"
+                title="Undo"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M9 14 4 9l5-5" />
+                  <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+                </svg>
+              </button>
+              <button
+                className={iconBtn}
+                onClick={clear}
+                disabled={!strokeCount || busy}
+                aria-label="Clear"
+                title="Clear"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M3 6h18" />
+                  <path d="M8 6V4h8v2" />
+                  <path d="M19 6l-1 14H6L5 6" />
+                </svg>
+              </button>
+            </div>
+            <button
+              className="btn-press mt-3 w-full rounded-2xl bg-zest py-3.5 font-display text-lg font-extrabold text-white disabled:opacity-60"
+              onClick={() => void judge()}
+              disabled={!strokeCount || busy}
+            >
+              {busy ? 'Measuring…' : 'How big is it?'}
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// Counts up to the final size so the reveal lands with a little drama.
+const useCountUp = (target: number, ms = 700) => {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms);
+      setV(target * (1 - (1 - k) ** 3)); // ease-out
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  return v;
+};
+
+const Result = ({
+  verdict,
+  onAgain,
+}: {
+  verdict: Verdict;
+  onAgain: () => void;
+}) => {
+  const final = formatSize(verdict.diameterMeters);
+  const unit = final.split(' ')[1] ?? '';
+  const perUnit =
+    verdict.diameterMeters /
+    Number(final.split(' ')[0]?.replaceAll(',', '') || 1);
+  const shown = useCountUp(verdict.diameterMeters);
+  const number = new Intl.NumberFormat('en-US', {
+    maximumSignificantDigits: 3,
+  }).format(shown / perUnit);
+
+  return (
+    <section
+      className="animate-pop rounded-2xl border-2 border-ink bg-white p-4 text-center"
+      style={{ boxShadow: '4px 4px 0 rgba(26,26,26,0.10)' }}
+      aria-live="polite"
+    >
+      <p className="text-sm font-extrabold text-stone-500">Your orange is</p>
+      <p className="font-display leading-none" aria-label={final}>
+        <span className="text-6xl font-bold">{number}</span>{' '}
+        <span className="text-3xl font-bold text-zest">{unit}</span>
+      </p>
+      <p className="mx-auto mt-2 inline-block rounded-full bg-orange-100 px-3 py-1 text-sm font-bold text-orange-700">
+        {verdict.orangeIs}
+      </p>
+      <p className="mt-2 text-sm leading-relaxed text-stone-600">
+        {verdict.reasoning}
+      </p>
+      <button
+        className="btn-press mt-3 w-full rounded-xl bg-white py-2.5 font-display font-extrabold"
+        onClick={onAgain}
+      >
+        Draw again
+      </button>
+    </section>
+  );
+};
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+);

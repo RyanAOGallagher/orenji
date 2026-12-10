@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+@theme {
+  /* System rounded fonts: no external font fetch inside Reddit's webview. */
+  --font-display:
+    ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --color-ink: #1a1a1a;
+  --color-zest: #f97316;
+  --animate-pop: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+  --animate-wobble: wobble 0.9s ease-in-out infinite;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(-12deg) scale(1);
+  }
+  50% {
+    transform: rotate(12deg) scale(1.15);
+  }
+}
+
+/* Chunky press-down button from the original site. */
+.btn-press {
+  border: 2px solid var(--color-ink);
+  box-shadow: 4px 4px 0 var(--color-ink);
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s;
+}
+.btn-press:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--color-ink);
+}
