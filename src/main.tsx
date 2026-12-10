@@ -352,7 +352,7 @@ export const App = () => {
             <button
               className="btn-press mt-3 w-full rounded-2xl bg-yellow-300 py-3.5 font-display text-lg font-extrabold text-ink disabled:opacity-60"
               onClick={() => void judge()}
-              disabled={!strokeCount || busy}
+              disabled={busy}
             >
               {busy ? 'Measuring…' : 'Measure!'}
             </button>
