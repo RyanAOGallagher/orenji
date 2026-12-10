@@ -28,7 +28,7 @@ export const Leaderboard = () => {
             <span className="font-display text-xl font-bold">Orenji</span>
           </a>
           <a href="#" className="btn-press rounded-xl bg-zest px-4 py-2 font-display font-extrabold text-white">
-            Draw
+            Draw again!
           </a>
         </header>
         <h1 className="font-display text-[28px] font-bold leading-tight">Biggest oranges</h1>
