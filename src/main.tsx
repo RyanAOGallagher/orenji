@@ -9,6 +9,7 @@ import {
   type PointerEvent,
 } from 'react';
 import { createRoot } from 'react-dom/client';
+import QRCode from 'qrcode';
 import {
   EXPORT_SIZE,
   formatSize,
@@ -218,6 +219,11 @@ export const App = () => {
     }
   };
 
+  const [qr, setQr] = useState('');
+  useEffect(() => {
+    void QRCode.toDataURL(location.origin, { margin: 0, width: 192 }).then(setQr);
+  }, []);
+
   const busy = phase.kind === 'judging';
   const iconBtn =
     'grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink bg-white text-ink shadow-[3px_3px_0_#1a1a1a] transition hover:bg-stone-50 disabled:opacity-60';
@@ -356,18 +362,16 @@ export const App = () => {
         )}
       </div>
 
-      {/* For the demo screen; phones don't need it. ponytail: placeholder until deployed, then swap in the real QR. */}
+      {/* For the demo screen; phones don't need it. Points at wherever this page is served, so it's right once deployed. */}
       <div
         className="mt-4 hidden w-full max-w-md items-center gap-4 rounded-2xl border-2 border-ink bg-white p-3 sm:flex"
         style={{ boxShadow: '4px 4px 0 #1a1a1a' }}
       >
-        <div className="grid h-24 w-24 shrink-0 place-items-center rounded-xl border-2 border-dashed border-ink/30 text-xs font-bold text-stone-400">
-          QR
-        </div>
+        {qr && <img src={qr} alt={`QR code for ${location.host}`} className="h-24 w-24 shrink-0" />}
         <div>
           <p className="font-display text-lg font-bold">Play on your phone</p>
           <p className="text-sm font-semibold text-stone-500">Scan to draw your own orange</p>
-          <p className="mt-1 text-xs font-bold text-zest">Link goes here after deploy</p>
+          <p className="mt-1 text-xs font-bold text-zest">{location.host}</p>
         </div>
       </div>
     </div>
