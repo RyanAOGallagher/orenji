@@ -1,4 +1,5 @@
 import './index.css';
+import { inject } from '@vercel/analytics';
 import { lang, t } from './i18n';
 import { LangButton } from './LangButton';
 
@@ -524,6 +525,7 @@ const Root = () => {
   return hash === '#leaderboard' ? <Leaderboard /> : hash === '#draw' ? <App /> : <Home />;
 };
 
+inject(); // Vercel Web Analytics: referrers, countries, UTMs; no cookies
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Root />
