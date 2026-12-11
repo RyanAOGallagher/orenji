@@ -9,6 +9,7 @@ type Row = { id: string; nick: string; diameter_m: number; image_path: string; r
 
 const URL = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const PAGE = 50;
 const img = (r: Row) => `${URL}/storage/v1/object/public/drawings/${r.image_path}`;
 
 export const Leaderboard = () => {
@@ -21,12 +22,22 @@ export const Leaderboard = () => {
     dialog.current?.showModal();
   };
 
-  useEffect(() => {
-    fetch(`${URL}/rest/v1/drawings?select=id,nick,diameter_m,image_path,reasoning&order=diameter_m.desc&limit=50`, {
+  const [more, setMore] = useState(false);
+  const load = (offset: number) =>
+    fetch(`${URL}/rest/v1/drawings?select=id,nick,diameter_m,image_path,reasoning&order=diameter_m.desc&limit=${PAGE}&offset=${offset}`, {
       headers: { apikey: KEY },
     })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setRows, () => setFailed(true));
+      .then(
+        (page: Row[]) => {
+          setRows((prev) => (offset ? [...(prev ?? []), ...page] : page));
+          setMore(page.length === PAGE);
+        },
+        () => setFailed(true)
+      );
+
+  useEffect(() => {
+    void load(0);
   }, []);
 
   return (
@@ -58,25 +69,34 @@ export const Leaderboard = () => {
         ) : (
           <ol className="mt-4 space-y-2">
             {rows.map((r, i) => (
-              <li
-                key={r.id}
-                className="flex items-center gap-3 rounded-2xl border-2 border-ink bg-white p-2 pr-4"
-                style={{ boxShadow: '4px 4px 0 #1a1a1a' }}
-              >
-                <span className="w-7 text-center font-display text-lg font-bold text-stone-400">{i + 1}</span>
-                <button onClick={() => show(r)} aria-label={t.viewDrawing(r.nick)} className="shrink-0">
+              <li key={r.id}>
+                <button
+                  onClick={() => show(r)}
+                  aria-label={t.viewDrawing(r.nick)}
+                  className="flex w-full items-center gap-3 rounded-2xl border-2 border-ink bg-white p-2 pr-4 text-left transition hover:-translate-y-0.5"
+                  style={{ boxShadow: '4px 4px 0 #1a1a1a' }}
+                >
+                  <span className="w-7 text-center font-display text-lg font-bold text-stone-400">{i + 1}</span>
                   <img
                     src={img(r)}
                     alt={t.drawingOf(r.nick)}
-                    className="h-14 w-14 rounded-xl border border-ink/10 transition hover:scale-105"
+                    className="h-14 w-14 shrink-0 rounded-xl border border-ink/10"
                     loading="lazy"
                   />
+                  <span className="min-w-0 flex-1 truncate font-bold">{r.nick}</span>
+                  <span className="font-display text-lg font-bold text-zest">{formatSize(r.diameter_m)}</span>
                 </button>
-                <span className="min-w-0 flex-1 truncate font-bold">{r.nick}</span>
-                <span className="font-display text-lg font-bold text-zest">{formatSize(r.diameter_m)}</span>
               </li>
             ))}
           </ol>
+        )}
+        {rows && more && !failed && (
+          <button
+            className="btn-press mt-4 w-full rounded-xl bg-white py-2.5 font-display font-extrabold text-ink"
+            onClick={() => void load(rows.length)}
+          >
+            {t.loadMore}
+          </button>
         )}
       </div>
 

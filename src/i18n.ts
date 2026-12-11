@@ -41,6 +41,8 @@ const EN = {
   saving: 'Saving…',
   drawAgain: 'Draw again!',
   seeLeaderboard: 'See the leaderboard',
+  rank: (n: number, of: number) => `#${n} of ${of} on the leaderboard`,
+  loadMore: 'Load more',
   // Leaderboard
   loadFailed: "Couldn't load the leaderboard. Try again in a moment.",
   empty: 'No oranges yet. Be the first.',
@@ -110,6 +112,8 @@ const KO: typeof EN = {
   saving: '저장 중…',
   drawAgain: '다시 그리기!',
   seeLeaderboard: '리더보드 보기',
+  rank: (n, of) => `리더보드 ${of}개 중 ${n}위`,
+  loadMore: '더 보기',
   loadFailed: '리더보드를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.',
   empty: '아직 오렌지가 없어요. 첫 번째가 되어 보세요!',
   close: '닫기',

@@ -436,6 +436,19 @@ const Result = ({
     setSaving(false);
     if (!error) setSaved(next);
   };
+  // Rank = 1 + drawings with a bigger orange; two head-only counts, no row data.
+  const [rank, setRank] = useState<[number, number] | null>(null);
+  useEffect(() => {
+    const count = (q: string) =>
+      fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/drawings?select=id${q}`, {
+        method: 'HEAD',
+        headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, prefer: 'count=exact' },
+      }).then((r) => Number(r.headers.get('content-range')?.split('/')[1]));
+    Promise.all([count(`&diameter_m=gt.${encodeURIComponent(verdict.diameterMeters)}`), count('')]).then(
+      ([above, total]) => Number.isFinite(above) && Number.isFinite(total) && setRank([above + 1, total]),
+      () => {}
+    );
+  }, [verdict.diameterMeters]);
   const final = formatSize(verdict.diameterMeters);
   const unit = final.split(' ')[1] ?? '';
   const perUnit =
@@ -460,6 +473,11 @@ const Result = ({
       <p className="mx-auto mt-2 inline-block rounded-full bg-orange-100 px-3 py-1 text-sm font-bold text-orange-700">
         {verdict.orangeIs}
       </p>
+      {rank && (
+        <a href="#leaderboard" className="mt-2 block font-display text-lg font-bold text-ink">
+          {t.rank(rank[0], rank[1])}
+        </a>
+      )}
       <p className="mt-2 text-sm leading-relaxed text-stone-600">
         {verdict.reasoning}
       </p>
